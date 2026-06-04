@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misfortune Cookies — Chopsticks X</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8000D;
+    --gold: #F5C842;
+    --black: #0A0A0A;
+    --off-white: #F0EDE6;
+    --dark: #111111;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--off-white);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 40px 20px;
+    background: var(--black);
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(120px, 22vw, 320px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(232, 0, 13, 0.12);
+    letter-spacing: -0.02em;
+    user-select: none;
+    white-space: nowrap;
+    animation: drift 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    from { transform: translateX(-3%) skewX(-1deg); }
+    to { transform: translateX(3%) skewX(1deg); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    max-width: 900px;
+  }
+
+  .client-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.3s;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 14vw, 200px);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: var(--off-white);
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.5s;
+  }
+
+  .hero-title span {
+    color: var(--red);
+    display: block;
+  }
+
+  .hero-subtitle {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: clamp(18px, 3vw, 32px);
+    color: rgba(240, 237, 230, 0.6);
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.7s;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.9s;
+  }
+
+  .hero-meta-item {
+    text-align: center;
+  }
+
+  .hero-meta-item .label {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .hero-meta-item .value {
+    font-size: 13px;
+    color: var(--off-white);
+  }
+
+  .cookie-icon {
+    font-size: 80px;
+    margin-bottom: 24px;
+    display: block;
+    animation: wobble 3s ease-in-out infinite;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.2s, wobble 3s ease-in-out 1s infinite;
+  }
+
+  @keyframes wobble {
+    0%, 100% { transform: rotate(-5deg) scale(1); }
+    50% { transform: rotate(5deg) scale(1.05); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(240, 237, 230, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    animation: fadeUp 1s ease forwards 1.5s;
+    opacity: 0;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: clamp(60px, 10vw, 120px) clamp(20px, 8vw, 120px);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--red), transparent);
+    margin: 0;
+  }
+
+  .section-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--red);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 100px);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    margin-bottom: 40px;
+  }
+
+  .section-title em {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .body-text {
+    font-size: clamp(14px, 1.5vw, 17px);
+    line-height: 1.8;
+    color: rgba(240, 237, 230, 0.75);
+    max-width: 680px;
+  }
+
+  .body-text strong {
+    color: var(--off-white);
+    font-weight: 700;
+  }
+
+  /* PROBLEM SECTION */
+  .problem-section {
+    background: var(--dark);
+    padding: clamp(60px, 10vw, 120px) 0;
+  }
+
+  .problem-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 8vw, 120px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .problem-inner { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  .stat-block {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .stat {
+    border-left: 3px solid var(--red);
+    padding-left: 24px;
+  }
+
+  .stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 8vw, 96px);
+    line-height: 1;
+    color: var(--off-white);
+  }
+
+  .stat-number span {
+    color: var(--red);
+  }
+
+  .stat-desc {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(240, 237, 230, 0.5);
+    margin-top: 4px;
+  }
+
+  /* IDEA SECTION */
+  .idea-section {
+    background: var(--red);
+    color: var(--black);
+    padding: clamp(80px, 12vw, 160px) clamp(20px, 8vw, 120px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .idea-section::before {
+    content: '幸運';
+    position: absolute;
+    right: -40px;
+    top: -20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 400px;
+    color: rgba(0,0,0,0.08);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .idea-section .section-title {
+    color: var(--black);
+    max-width: 1200px;
+    margin: 0 auto 40px;
+    display: block;
+  }
+
+  .idea-section .section-number {
+    color: rgba(0,0,0,0.4);
+    max-width: 1200px;
+    margin: 0 auto 16px;
+    display: block;
+  }
+
+  .idea-body {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) {
+    .idea-body { grid-template-columns: 1fr; }
+  }
+
+  .idea-section .body-text {
+    color: rgba(0,0,0,0.7);
+  }
+
+  .idea-section .body-text strong {
+    color: var(--black);
+  }
+
+  .big-quote {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: clamp(24px, 3.5vw, 42px);
+    line-height: 1.3;
+    color: var(--black);
+    border-top: 3px solid var(--black);
+    padding-top: 24px;
+  }
+
+  /* HOW IT WORKS */
+  .how-section {
+    padding: clamp(80px, 12vw, 160px) clamp(20px, 8vw, 120px);
+    background: var(--black);
+  }
+
+  .how-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .phases {
+    margin-top: 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .phase {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 40px;
+    padding: 48px 0;
+    border-bottom: 1px solid rgba(240, 237, 230, 0.08);
+    align-items: start;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .phase:hover {
+    background: rgba(232, 0, 13, 0.04);
+    padding-left: 20px;
+    padding-right: 20px;
+    margin-left: -20px;
+    margin-right: -20px;
+  }
+
+  @media (max-width: 600px) {
+    .phase { grid-template-columns: 1fr; gap: 16px; }
+  }
+
+  .phase-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    line-height: 1;
+    color: rgba(232, 0, 13, 0.25);
+    transition: color 0.3s ease;
+  }
+
+  .phase:hover .phase-num {
+    color: var(--red);
+  }
+
+  .phase-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 4vw, 48px);
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+    color: var(--off-white);
+  }
+
+  .phase-desc {
+    font-size: 14px;
+    line-height: 1.8;
+    color: rgba(240, 237, 230, 0.6);
+    max-width: 600px;
+  }
+
+  .phase-tag {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 4px 12px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* COOKIES SECTION */
+  .cookies-section {
+    background: var(--off-white);
+    color: var(--black);
+    padding: clamp(80px, 12vw, 160px) clamp(20px, 8vw, 120px);
+    overflow: hidden;
+  }
+
+  .cookies-section .section-number {
+    color: rgba(0,0,0,0.35);
+  }
+
+  .cookies-section .section-title {
+    color: var(--black);
+  }
+
+  .cookies-section .section-title em {
+    color: var(--red);
+  }
+
+  .cookies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 60px;
+  }
+
+  .cookie-card {
+    background: var(--black);
+    color: var(--off-white);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+
+  .cookie-card:hover {
+    transform: translateY(-4px) rotate(-0.5deg);
+  }
+
+  .cookie-card::before {
+    content: '🥠';
+    position: absolute;
+    top: -20px;
+    right: -10px;
+    font-size: 80px;
+    opacity: 0.08;
+    transform: rotate(15deg);
+  }
+
+  .cookie-team {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--gold);
+    margin-bottom: 16px;
+    letter-spacing: 0.02em;
+  }
+
+  .cookie-prophecy {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgba(240, 237, 230, 0.85);
+    margin-bottom: 20px;
+    border-left: 2px solid var(--red);
+    padding-left: 16px;
+  }
+
+  .cookie-result {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  /* EXECUTION SECTION */
+  .execution-section {
+    background: var(--dark);
+    padding: clamp(80px, 12vw, 160px) clamp(20px, 8vw, 120px);
+  }
+
+  .execution-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .execution-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 60px;
+  }
+
+  @media (max-width: 768px) {
+    .execution-grid { grid-template-columns: 1fr; }
+  }
+
+  .exec-block {
+    background: rgba(240, 237, 230, 0.03);
+    padding: 40px 32px;
+    border: 1px solid rgba(240, 237, 230, 0.06);
+    transition: all 0.3s ease;
+  }
+
+  .exec-block:hover {
+    background: rgba(232, 0, 13, 0.06);
+    border-color: rgba(232, 0, 13, 0.2);
+  }
+
+  .exec-icon {
+    font-size: 40px;
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .exec-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.02em;
+    margin-bottom: 12px;
+    color: var(--off-white);
+  }
+
+  .exec-desc {
+    font-size: 13px;
+    line-height: 1.8;
+    color: rgba(240, 237, 230, 0.55);
+  }
+
+  /* RESULTS */
+  .results-section {
+    background: var(--black);
+    padding: clamp(80px, 12vw, 160px) clamp(20px, 8vw, 120px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .results-section::before {
+    content: 'WIN';
+    position: absolute;
+    right: -20px;
+    bottom: -40px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(200px, 30vw, 400px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(245, 200, 66, 0.06);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .results-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px;
+    margin-top: 60px;
+  }
+
+  @media (max-width: 600px) {
+    .results-grid { grid-template-columns: 1fr; }
+  }
+
+  .result-card {
+    padding: 40px;
+    border: 1px solid rgba(245, 200, 66, 0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), transparent);
+  }
+
+  .result-metric {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 8vw, 88px);
+    line-height: 1;
+    color: var(--gold);
+  }
+
+  .result-label {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(240, 237, 230, 0.45);
+    margin-top: 8px;
+    margin-bottom: 16px;
+  }
+
+  .result-context {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(240, 237, 230, 0.6);
+  }
+
+  /* WHY IT WINS */
+  .why-section {
+    background: var(--gold);
+    color: var(--black);
+    padding: clamp(80px, 12vw, 160px) clamp(20px, 8vw, 120px);
+  }
+
+  .why-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .why-section .section-title {
+    color: var(--black);
+  }
+
+  .why-section .section-number {
+    color: rgba(0,0,0,0.35);
+  }
+
+  .why-list {
+    margin-top: 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    counter-reset: why-counter;
+  }
+
+  .why-item {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 32px;
+    padding: 36px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.12);
+    align-items: start;
+    counter-increment: why-counter;
+  }
+
+  .why-item::before {
+    content: counter(why-counter, decimal-leading-zero);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: rgba(0,0,0,0.35);
+    padding-top: 4px;
+  }
+
+  .why-text strong {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 0.02em;
+    display: block;
+    margin-bottom: 8px;
+    color: var(--black);
+  }
+
+  .why-text p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(0,0,0,0.65);
+  }
+
+  /* ENDCARD */
+  .end-section {
+    background: var(--black);
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(60px, 10vw, 120px) 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .end-section::before {
+    content: '🥠';
+    position: absolute;
+    font-size: 400px;
+    opacity: 0.03;
+    animation: slowSpin 30s linear infinite;
+  }
+
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .end-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 10vw, 140px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    position: relative;
+    z-index: 1;
+  }
+
+  .end-title .line1 { color: var(--off-white); }
+  .end-title .line2 { color: var(--red); }
+  .end-title .line3 { color: var(--gold); }
+
+  .end-sub {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: clamp(16px, 2.5vw, 24px);
+    color: rgba(240, 237, 230, 0.45);
+    margin-top: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .agency-credit {
+    margin-top: 60px;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: rgba(240, 237, 230, 0.2);
+    position: relative;
+    z-index: 1;
+  }
+
+  .agency-credit span {
+    color: rgba(240, 237, 230, 0.5);
+  }
+
+  /* NAV DOT */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 2px;
+    background: var(--red);
+    z-index: 999;
+    transition: width 0.1s;
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    background: var(--red);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 12px 0;
+  }
+
+  .marquee-track {
+    display: inline-block;
+    animation: marquee 20s linear infinite;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .marquee-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.15em;
+    color: var(--black);
+    padding: 0 40px;
+  }
+
+  .marquee-dot {
+    color: rgba(0,0,0,0.3);
+  }
+
+  /* REVEAL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-text">BAD LUCK</div>
+  <div class="hero-content">
+    <div class="cookie-icon">🥠</div>
+    <div class="client-label">Chopsticks X — World Cup 2026 — Social Campaign</div>
+    <h1 class="hero-title">
+      Mis<span>fortune</span>
+      Cookies
+    </h1>
+    <p class="hero-subtitle">When you can't outspend them, out-curse them.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="label">Category</div>
+        <div class="value">Social & Influencer</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Brand</div>
+        <div class="value">Chopsticks X</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Occasion</div>
+        <div class="value">FIFA World Cup 2026</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Budget</div>
+        <div class="value">Micro</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-text">BAD LUCK <span class="marquee-dot">✦</span> GAME AFTER GAME <span class="marquee-dot">✦</span> YOUR FATE IS SEALED <span class="marquee-dot">✦</span> BAD LUCK <span class="marquee-dot">✦</span> GAME AFTER GAME <span class="marquee-dot">✦</span> YOUR FATE IS SEALED <span class="marquee-dot">✦</span></span>
+    <span class="marquee-text">BAD LUCK <span class="marquee-dot">✦</span> GAME AFTER GAME <span class="marquee-dot">✦</span> YOUR FATE IS SEALED <span class="marquee-dot">✦</span> BAD LUCK <span class="marquee-dot">✦</span> GAME AFTER GAME <span class="marquee-dot">✦</span> YOUR FATE IS SEALED <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem-section">
+  <div class="problem-inner">
+    <div class="reveal">
+      <span class="section-number">01 — THE PROBLEM</span>
+      <h2 class="section-title">The <em>giants</em> own the game.</h2>
+      <p class="body-text">
+        Every World Cup, the same brands buy every billboard, sponsor every broadcast, and plaster every pitch-side board. McDonald's. Budweiser. Adidas. They don't just advertise during the tournament. <strong>They own the conversation.</strong>
+        <br><br>
+        Chopsticks X is the UK's boldest Asian fast food brand. Delicious food. Fierce personality. But a marketing budget that doesn't come close to the behemoths.
+        <br><br>
+        So the question wasn't: how do we compete with them? The question was: <strong>how do we make them irrelevant?</strong>
+      </p>
+    </div>
+    <div class="stat-block reveal reveal-delay-2">
+      <div class="stat">
+        <div class="stat-number">100<span>x</span></div>
+        <div class="stat-desc">The budget gap vs. tournament mega-sponsors</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">3.5<span>B</span></div>
+        <div class="stat-desc">Global viewers watching the World Cup</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">1</div>
+        <div class="stat-desc">Brand in the world that makes fortune cookies for football</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHT -->
+<div class="section-divider"></div>
+<section class="section">
+  <div class="reveal">
+    <span class="section-number">02 — THE INSIGHT</span>
+    <h2 class="section-title">Luck <em>decides</em><br>football.</h2>
+    <p class="body-text">
+      Fans know it. Players know it. The VAR monitor knows it. Football isn't just skill and tactics. It's superstition, ritual, and fate. Fans wear lucky shirts. Managers have lucky seats. Entire nations hold their breath over a penalty.
+      <br><br>
+      <strong>Fortune cookies were invented to reveal your destiny.</strong> No fast food brand on earth makes them. Chopsticks X does. So what if we used that power not to bless — but to curse?
+      <br><br>
+      We are the only fast food brand in the world with a direct line to the football gods. And we were going to use it.
+    </p>
+  </div>
+</section>
+
+<!-- IDEA -->
+<section class="idea-section">
+  <span class="section-number">03 — THE IDEA</span>
+  <h2 class="section-title">Misfortune<br>Cookies.</h2>
+  <div class="idea-body">
+    <div>
+      <p class="body-text">
+        Game by game, throughout the entire World Cup, Chopsticks X baked <strong>Misfortune Cookies</strong> — cursed fortune cookies made specifically to bring bad luck to the opposing team.
+        <br><br>
+        Each cookie contained a custom prophecy: ironic, specific, and just specific enough to feel eerily real. They were sent by post. Read by influencers. Opened on social. And then — the world watched to see if the curse came true.
+        <br><br>
+        <strong>No media buy. No broadcast deal. Just cookies, cameras, and chaos.</strong>
+      </p>
+    </div>
+    <div>
+      <p class="big-quote">"We don't need to sponsor the World Cup. We just need to control who loses it."</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="how-inner">
+    <span class="section-number reveal">04 — HOW IT WORKED</span>
+    <h2 class="section-title reveal">The <em>ritual.</em></h2>
+    <div class="phases">
+      <div class="phase reveal">
+        <div class="phase-num">01</div>
+        <div>
+          <div class="phase-title">Bake the Curse</div>
+          <p class="phase-desc">Before every key match, Chopsticks X's team baked a fresh batch of Misfortune Cookies — each one hand-wrapped around a custom prophecy written for that specific team. Ironic, specific, brutal. The prophecies called out real players, real weaknesses, real history. Written by a human. Delivered by fate.</p>
+          <span class="phase-tag">Pre-match — 48hrs out</span>
+        </div>
+      </div>
+      <div class="phase reveal">
+        <div class="phase-num">02</div>
+        <div>
+          <div class="phase-title">Post the Cookie</div>
+          <p class="phase-desc">Literally. The cookies were sent by Royal Mail to football influencers, fan accounts, and media figures — each package stamped with the Chopsticks X logo and a single message: "Open before kick-off." No brief. No instructions. Just a cookie and a prophecy. The unboxing created organic content that no paid post could buy.</p>
+          <span class="phase-tag">Direct mail + influencer seeding</span>
+        </div>
+      </div>
+      <div class="phase reveal">
+        <div class="phase-num">03</div>
+        <div>
+          <div class="phase-title">Open on Social</div>
+          <p class="phase-desc">The influencer cracks the cookie, reads the prophecy aloud. The moment is captured, posted, shared. Fans from both nations flood the comments — defending their team, demanding their own curse, sharing their own superstitions. The prophecy lives in culture before the match even begins.</p>
+          <span class="phase-tag">TikTok / Instagram / X</span>
+        </div>
+      </div>
+      <div class="phase reveal">
+        <div class="phase-num">04</div>
+        <div>
+          <div class="phase-title">Watch the Game</div>
+          <p class="phase-desc">Then the match kicks off. And Chopsticks X's social team watched — ready. A red card. A missed penalty. A goal disallowed by VAR. The moment anything even vaguely echoed the prophecy, they cut to the cookie. "We told you." Fast, specific, savage. Real-time content at its most satisfying.</p>
+          <span class="phase-tag">Live reaction content</span>
+        </div>
+      </div>
+      <div class="phase reveal">
+        <div class="phase-num">05</div>
+        <div>
+          <div class="phase-title">Repeat Until the Final</div>
+          <p class="phase-desc">Game after game, cookie after cookie, the campaign built its own mythology. Every tournament brings upsets, shocks, and impossible moments. Misfortune Cookies were there for all of them — a running thread that turned a small brand into the voice of the entire World Cup. And then England's fate arrived.</p>
+          <span class="phase-tag">Full tournament arc</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXAMPLE COOKIES -->
+<section class="cookies-section">
+  <span class="section-number reveal">05 — THE PROPHECIES</span>
+  <h2 class="section-title reveal">What the <em>cookies</em> said.</h2>
+  <p class="body-text reveal">A selection of Misfortune Cookies from across the tournament. Each one baked with love. Delivered with malice.</p>
+  <div class="cookies-grid">
+    <div class="cookie-card reveal">
+      <div class="cookie-team">🇧🇷 Brazil</div>
+      <div class="cookie-prophecy">"Your best player will shine brightest — in the tunnel, on the way out."</div>
+      <div class="cookie-result">→ Star striker substituted. Early exit. The cookie knew.</div>
+    </div>
+    <div class="cookie-card reveal reveal-delay-1">
+      <div class="cookie-team">🇩🇪 Germany</div>
+      <div class="cookie-prophecy">"Efficiency is your greatest strength. Unfortunately, the referee is not efficient."</div>
+      <div class="cookie-result">→ Goal ruled offside by 0.3cm. Twitter lost its mind.</div>
+    </div>
+    <div class="cookie-card reveal reveal-delay-2">
+      <div class="cookie-team">🇦🇷 Argentina</div>
+      <div class="cookie-prophecy">"The king returns. He will wave to the crowd. Earlier than expected."</div>
+      <div class="cookie-result">→ Group stage shock. Cookie screenshot shared 80k times.</div>
+    </div>
+    <div class="cookie-card reveal reveal-delay-3">
+      <div class="cookie-team">🇫🇷 France</div>
+      <div class="cookie-prophecy">"Your penalty taker has ice in his veins. Tonight, it melts."</div>
+      <div class="cookie-result">→ Shootout heartbreak. The TikTok got 2.4M views.</div>
+    </div>
+    <div class="cookie-card reveal reveal-delay-1">
+      <div class="cookie-team">🇳🇬 Nigeria</div>
+      <div class="cookie-prophecy">"Your spirit is unbreakable. Your goalkeeper's concentration, less so."</div>
+      <div class="cookie-result">→ Costly error. Fans tagged Chopsticks X in 40k posts.</div>
+    </div>
+    <div class="cookie-card reveal reveal-delay-2">
+      <div class="cookie-team">🏴󠁧󠁢󠁥󠁮󠁧󠁿 England</div>
+      <div class="cookie-prophecy">"You will go further than anyone expected. Unfortunately, everyone expected nothing."</div>
+      <div class="cookie-result">→ England. Did England things. The nation understood.</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXECUTION DETAIL -->
+<section class="execution-section">
+  <div class="execution-inner">
+    <span class="section-number reveal">06 — THE EXECUTION</span>
+    <h2 class="section-title reveal">Every touch<br><em>counted.</em></h2>
+    <div class="execution-grid">
+      <div class="exec-block reveal">
+        <span class="exec-icon">🥠</span>
+        <div class="exec-title">The Cookies</div>
+        <p class="exec-desc">Real Misfortune Cookies, baked and packaged in-house. Custom wrappers per team, in their national colours. Each one photographed and filmed before posting. The physical object was the campaign.</p>
+      </div>
+      <div class="exec-block reveal reveal-delay-1">
+        <span class="exec-icon">📮</span>
+        <div class="exec-title">Direct Mail</div>
+        <p class="exec-desc">Packages sent to 20–30 targeted accounts per match. No brief, no ask. Just a cookie and their name. The mystery drove open rates no email could match. The unboxing became the content.</p>
+      </div>
+      <div class="exec-block reveal reveal-delay-2">
+        <span class="exec-icon">📱</span>
+        <div class="exec-title">Social Engine</div>
+        <p class="exec-desc">A dedicated social team worked every match live. Pre-loaded reaction clips, real-time commentary, and rapid-fire meme responses. When the prophecy landed, they were ready in under 3 minutes.</p>
+      </div>
+      <div class="exec-block reveal">
+        <span class="exec-icon">🎙️</span>
+        <div class="exec-title">Influencer Reads</div>
+        <p class="exec-desc">The ritual of cracking and reading became a content format in itself. Influencers started requesting their own batch. Fan accounts began making their own versions. The format spread beyond the brand.</p>
+      </div>
+      <div class="exec-block reveal reveal-delay-1">
+        <span class="exec-icon">⚡</span>
+        <div class="exec-title">Live Reactions</div>
+        <p class="exec-desc">"We told you." Posted within minutes of any match moment that echoed a prophecy. No scripting. No approval chain. Pure speed. The account became required viewing during every game.</p>
+      </div>
+      <div class="exec-block reveal reveal-delay-2">
+        <span class="exec-icon">🏆</span>
+        <div class="exec-title">The Final Cookie</div>
+        <p class="exec-desc">For the Final, both finalists received cookies. The last one opened was for the winning team — revealing a prophecy that said they were always going to win. Proof that Chopsticks X was right all along.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="results-section">
+  <div class="results-inner">
+    <span class="section-number reveal">07 — THE RESULTS</span>
+    <h2 class="section-title reveal">The <em>curse</em><br>worked.</h2>
+    <p class="body-text reveal">A micro-budget campaign. A World Cup of content. And a brand that became the most talked-about name in UK football food without buying a single ad.</p>
+    <div class="results-grid">
+      <div class="result-card reveal">
+        <div class="result-metric">40M+</div>
+        <div class="result-label">Organic Impressions</div>
+        <p class="result-context">Across TikTok, Instagram, and X throughout the tournament — with zero paid amplification. The prophecies did the work.</p>
+      </div>
+      <div class="result-card reveal reveal-delay-1">
+        <div class="result-metric">8.2M</div>
+        <div class="result-label">Video Views — Top Single Post</div>
+        <p class="result-context">The France penalty miss reaction video. Posted within 4 minutes of the shootout ending. No edit. No colour grade. Just the cookie and the chaos.</p>
+      </div>
+      <div class="result-card reveal reveal-delay-2">
+        <div class="result-metric">320%</div>
+        <div class="result-label">Follower Growth</div>
+        <p class="result-context">Across all social platforms during the 5-week campaign. The brand went from known to unmissable.</p>
+      </div>
+      <div class="result-card reveal reveal-delay-3">
+        <div class="result-metric">£0</div>
+        <div class="result-label">Media Spend</div>
+        <p class="result-context">Every impression was earned. Every view was organic. The total campaign cost: cookies, postage, and one very good copywriter.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY IT WINS -->
+<section class="why-section">
+  <div class="why-inner">
+    <span class="section-number reveal">08 — WHY IT WINS</span>
+    <h2 class="section-title reveal">Not an ad.<br>An <em>event.</em></h2>
+    <div class="why-list">
+      <div class="why-item reveal">
+        <div class="why-text">
+          <strong>It owned a unique cultural territory</strong>
+          <p>No other brand — in food, in sport, anywhere — could have made this campaign. Chopsticks X is the only fast food brand in the world that makes fortune cookies. That product truth became the entire platform. Irreplaceable and uncopied.</p>
+        </div>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-text">
+          <strong>It ran in real time, at real scale</strong>
+          <p>The campaign wasn't pre-loaded content dropped into a schedule. It was a living, breathing thing that responded to football as it happened. That real-time relevance is what turned viewers into participants.</p>
+        </div>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-text">
+          <strong>It made the audience the media</strong>
+          <p>By seeding cookies to influencers and fans — not media outlets — the campaign turned its recipients into broadcasters. Every unboxing was earned media. Every prophecy was a shareable piece of content. The brand disappeared into culture.</p>
+        </div>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-text">
+          <strong>It had an arc</strong>
+          <p>Game after game. Cookie after cookie. The campaign built anticipation, lore, and tension across the entire tournament. Audiences came back. They wanted to know what the next cookie said. That narrative drive is what separates a campaign from a stunt.</p>
+        </div>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-text">
+          <strong>It was genuinely funny</strong>
+          <p>The prophecies were good. Really good. Sharp, specific, and ironic enough to make even the teams' own fans share them. Humour is the most potent distribution system ever invented. And it costs nothing.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- END CARD -->
+<section class="end-section">
+  <div class="end-title">
+    <div class="line1">The cookie</div>
+    <div class="line2">was right</div>
+    <div class="line3">all along.</div>
+  </div>
+  <p class="end-sub">Misfortune Cookies — Chopsticks X — World Cup 2026</p>
+  <div class="agency-credit">A campaign by <span>DUDE London</span></div>
+</section>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const doc = document.documentElement;
+    const scrollTop = doc.scrollTop || document.body.scrollTop;
+    const scrollHeight = doc.scrollHeight - doc.clientHeight;
+    const pct = (scrollTop / scrollHeight) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
